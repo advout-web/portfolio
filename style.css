@@ -80,19 +80,20 @@ p { margin: 0; text-wrap: pretty; }
   .hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; }
   .hero-title { font-size: clamp(36px, 3.9vw, 56px); }
   .hero-showcase { margin-top: 0; height: 460px; }
-  .hs-site { width: 84% !important; }
-  .hs-doc { width: 58% !important; top: 42% !important; }
-  .hs-card { width: 34% !important; right: auto !important; left: 4%; bottom: -2% !important; }
+  .hero-showcase { height: 480px; }
+  .hs-pc1 { width: 80% !important; }
+  .hs-pc2 { width: 56% !important; top: 46% !important; left: 6% !important; }
+  .hs-sp { width: 25% !important; right: 2% !important; }
 }
 .hero-showcase > div { position: absolute; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); background: var(--white); }
 .hero-showcase img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.hs-site { left: 0; top: 0; width: 64%; aspect-ratio: 16 / 10; }
-.hs-doc { right: 0; top: 14%; width: 44%; aspect-ratio: 16 / 9; }
-.hs-card { right: 8%; bottom: 0; width: 25%; aspect-ratio: 91 / 55; border-radius: 4px !important; transform: rotate(-4deg); }
+.hs-pc1 { right: 14%; top: 0; width: 64%; aspect-ratio: 16 / 10; }
+.hs-pc2 { left: 0; top: 40%; width: 46%; aspect-ratio: 16 / 10; z-index: 1; }
+.hs-sp { right: 6%; bottom: 0; width: 22%; aspect-ratio: 390 / 844; border-radius: 22px !important; border: 5px solid #14171F; z-index: 2; }
 @media (max-width: 640px) {
-  .hs-site { width: 82%; }
-  .hs-doc { width: 56%; top: 34%; }
-  .hs-card { width: 36%; right: 2%; }
+  .hs-pc1 { width: 74%; right: 18%; }
+  .hs-pc2 { width: 52%; top: 36%; }
+  .hs-sp { width: 26%; right: 2%; }
 }
 
 /* ---------- sections ---------- */
