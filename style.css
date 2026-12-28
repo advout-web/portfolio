@@ -306,3 +306,6 @@ section { padding: clamp(64px, 9vw, 120px) 0; }
 .btn-ghost::after { content: "↓"; }
 .chips[hidden] { display: none; }
 .thumb.ai .badge { left: auto; right: 12px; top: auto; bottom: 12px; }
+.m-reserve { margin-top: -4px; padding: 10px 14px; background: var(--paper-2); border-radius: 8px; }
+.m-reserve b { margin-right: 4px; }
+.m-head + .m-sec { margin-top: 24px; }

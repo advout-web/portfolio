@@ -17,6 +17,10 @@
   };
   const VIEW_LABEL = { brand: "ブランド一式", site: "Webサイト", doc: "資料", card: "名刺", article: "記事", ai: "AIバックオフィス" };
 
+  const isSet = (it) => !!it.docTitle;
+  const SITE_NOTE = "※ 架空のお店・医院を想定した見本です。店名・人物名・住所・電話番号・価格はすべて架空です。写真はAIで生成した見本の写真です。予約のデモで入れた内容は、お使いのブラウザの中だけに残り、どこにも送られません。";
+  const pool = () => items.filter((it) => (view === "doc" || view === "card") ? isSet(it) : true);
+
   let view = "brand";
   let industry = "all";
 
@@ -55,13 +59,16 @@
 
   /* ---------- 絞り込み ---------- */
   function renderChips() {
-    const counts = Object.fromEntries(industries.map((i) => [i.key, items.filter((it) => it.industry === i.key).length]));
+    const list = pool();
+    const counts = Object.fromEntries(industries.map((i) => [i.key, list.filter((it) => it.industry === i.key).length]));
+    if (industry !== "all" && !counts[industry]) industry = "all";
     $("#chips").innerHTML = [`<button type="button" data-ind="all" aria-pressed="${industry === "all"}">すべての業種</button>`]
-      .concat(industries.map((i) => `<button type="button" data-ind="${i.key}" aria-pressed="${industry === i.key}">${esc(i.name)}<span class="n"> ${counts[i.key]}</span></button>`))
+      .concat(industries.filter((i) => counts[i.key]).map((i) => `<button type="button" data-ind="${i.key}" aria-pressed="${industry === i.key}">${esc(i.name)}<span class="n"> ${counts[i.key]}</span></button>`))
       .join("");
   }
 
   function thumbHTML(it) {
+    if (!isSet(it)) return `<div class="thumb">${it.reserveDesc ? `<span class="badge">予約のデモ付き</span>` : ""}<img loading="lazy" src="${img.site(it)}" alt=""></div>`;
     if (view === "site") return `<div class="thumb"><img loading="lazy" src="${img.site(it)}" alt=""></div>`;
     if (view === "doc") return `<div class="thumb doc"><span class="badge">${it.docPages}ページ</span><img loading="lazy" src="${img.docCover(it)}" alt=""></div>`;
     if (view === "card") return `<div class="thumb card"><div class="pair"><img loading="lazy" src="${img.card(it, "yoko_back")}" alt=""><img loading="lazy" src="${img.card(it, "yoko_front")}" alt=""></div></div>`;
@@ -110,7 +117,8 @@
     if (view === "ai") return renderAiGrid();
     if (view === "article") return renderArticleGrid();
     $("#chips").hidden = false;
-    const list = items.filter((it) => industry === "all" || it.industry === industry);
+    renderChips();
+    const list = pool().filter((it) => industry === "all" || it.industry === industry);
     const tab = { brand: "", site: "site", doc: "doc", card: "card" }[view];
     $("#grid").innerHTML = list.map((it) => `
       <a class="card-item" href="#w/${it.slug}${tab ? "/" + tab : ""}" aria-label="${esc(it.name)}の${VIEW_LABEL[view]}を見る">
@@ -121,8 +129,10 @@
           <p>${esc(descFor(it))}</p>
         </div>
       </a>`).join("");
-    const unit = view === "brand" ? "ブランド（各3点・すべて架空の会社・お店を想定）" : "点（すべて架空の会社・お店を想定）";
-    $("#count").textContent = `${VIEW_LABEL[view]}：${list.length}${unit}`;
+    const nSet = list.filter(isSet).length, nSite = list.length - nSet;
+    $("#count").textContent = view === "brand"
+      ? `ブランド一式（各3点）${nSet}件${nSite ? `＋Webサイト ${nSite}件` : ""}（すべて架空の会社・お店を想定）`
+      : `${VIEW_LABEL[view]}：${list.length}点（すべて架空の会社・お店を想定）`;
   }
 
   document.querySelector(".tabs").addEventListener("click", (e) => {
@@ -150,21 +160,23 @@
     if (!it) return closeModal(true);
     if (modal.hidden) lastFocus = document.activeElement;
     docPage = 1;
-    const tabs = ["site", "doc", "card"];
+    const full = isSet(it);
+    const tabs = full ? ["site", "doc", "card"] : ["site"];
     tab = tabs.includes(tab) ? tab : "site";
     $("#modalBody").innerHTML = `
       <div class="m-head">
         <div class="meta-top"><span>${esc(it.industryName)}</span><span>${esc(it.taste)}</span></div>
         <h2 id="mTitle">${esc(it.name)}</h2>
-        <small class="m-note">※ 架空の会社・お店を想定した見本です</small>
+        <small class="m-note">${full ? "※ 架空の会社・お店を想定した見本です" : SITE_NOTE}</small>
       </div>
-      <div class="tabs m-tabs" role="tablist" aria-label="制作物">
+      ${full ? `<div class="tabs m-tabs" role="tablist" aria-label="制作物">
         ${tabs.map((t) => `<button role="tab" data-mtab="${t}" aria-selected="${t === tab}">${VIEW_LABEL[t]}</button>`).join("")}
-      </div>
+      </div>` : ""}
 
       <section class="m-sec" data-sec="site" ${tab === "site" ? "" : "hidden"}>
-        <h3>Webサイト（WordPress オリジナルテーマ）</h3>
+        <h3>Webサイト（WordPress オリジナルテーマ${it.reserveDesc ? "・予約のデモ付き" : ""}）</h3>
         <p class="m-desc">${esc(it.siteDesc)}</p>
+        ${it.reserveDesc ? `<p class="m-desc m-reserve"><b>予約のデモ：</b>${esc(it.reserveDesc)}</p>` : ""}
         <a class="m-shot" href="${it.siteUrl}" target="_blank" rel="noopener"><img src="${img.site(it)}" alt="${esc(it.name)}のWebサイトのトップページ"></a>
         <div class="m-actions">
           <a class="btn" href="${it.siteUrl}" target="_blank" rel="noopener">デモサイトを見る</a>
@@ -172,7 +184,7 @@
         </div>
       </section>
 
-      <section class="m-sec" data-sec="doc" ${tab === "doc" ? "" : "hidden"}>
+      ${full ? `<section class="m-sec" data-sec="doc" ${tab === "doc" ? "" : "hidden"}>
         <h3>${esc(it.docTitle)}（${it.docPages}ページ・16:9）</h3>
         <p class="m-desc">サイトと同じ色・書体で組んだ資料です。PowerPointで編集できる形と、PDF版、アニメーション付きの版を用意しています。</p>
         <div class="viewer">
@@ -199,7 +211,7 @@
           ${it.cardPaper ? `<dt>用紙の提案</dt><dd>${esc(it.cardPaper)}</dd>` : ""}
           <dt>納品形式</dt><dd>Illustrator（ai）・PDF・PNG・JPG、印刷会社への入稿データ</dd>
         </dl>
-      </section>`;
+      </section>` : ""}`;
 
     const setOrient = (o) => {
       modal.querySelectorAll("[data-orient]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.orient === o));
@@ -210,7 +222,7 @@
         </div>
         <div class="m-check"><img loading="lazy" src="${img.card(it, "check_" + o)}" alt="${esc(it.name)}の名刺の印刷イメージ"></div>`;
     };
-    setOrient("yoko");
+    if (full) setOrient("yoko");
 
     const goPage = (n) => {
       docPage = (n - 1 + it.docPages) % it.docPages + 1;
