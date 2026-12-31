@@ -359,10 +359,10 @@ section { padding: clamp(80px, 11vw, 144px) 0; }
   .grid > :not(:nth-child(5n+1)) .meta-top span + span::before { content: none; }
 }
 
-/* ---------- デザインギャラリーの見出しと英語の透かし ---------- */
-.works { overflow: clip; }
-.gallery-head { position: relative; max-width: none; }
-.gallery-head > :not(.watermark) { position: relative; z-index: 1; max-width: 760px; }
+/* ---------- 節の見出しと英語の透かし（デザインギャラリー・ブランド一式・できること・ご依頼の流れ） ---------- */
+.works, .brandset, .services, .flow { overflow: clip; }
+.wm-head { position: relative; max-width: none; }
+.wm-head > :not(.watermark) { position: relative; z-index: 1; max-width: 760px; }
 .watermark {
   position: absolute; z-index: 0; left: -0.06em; top: -0.62em; margin: 0;
   font-family: var(--en); font-weight: 800; font-size: clamp(64px, 13vw, 188px); line-height: 1; letter-spacing: -.035em;
@@ -371,7 +371,18 @@ section { padding: clamp(80px, 11vw, 144px) 0; }
   background: linear-gradient(100deg, rgba(58, 91, 255, .17) 0%, rgba(58, 91, 255, .08) 30%, rgba(20, 23, 31, .055) 62%, rgba(20, 23, 31, .02) 100%);
   -webkit-background-clip: text; background-clip: text;
 }
+.brandset .watermark { background-image: linear-gradient(100deg, rgba(122, 146, 255, .30) 0%, rgba(122, 146, 255, .14) 30%, rgba(255, 255, 255, .07) 62%, rgba(255, 255, 255, .03) 100%); }
 @media (max-width: 760px) {
-  .gallery-head { padding-top: calc((100vw - 44px) / 3.9 * 0.7); }
-  .watermark { top: -0.45em; font-size: calc((100vw - 44px) / 3.9); line-height: .92; white-space: normal; width: 100%; }
+  .works .wm-head { padding-top: calc((100vw - 44px) / 3.9 * 0.7); }
+  .works .watermark { top: -0.45em; font-size: calc((100vw - 44px) / 3.9); line-height: .92; white-space: normal; width: 100%; }
+  .brandset .watermark, .services .watermark, .flow .watermark { top: -0.5em; font-size: calc((100vw - 44px) / 4.6); }
+}
+
+/* ブランド一式の名刺：表と裏が見える、刷った名刺を重ねた画像 */
+.sd-card .sd-media { aspect-ratio: 16 / 9; display: block; background: #e9e9e6; }
+.sd-card .sd-media img { width: 100%; height: 100%; object-fit: cover; box-shadow: none; border-radius: 0; }
+@media (min-width: 821px) {
+  .sd-site { display: flex; flex-direction: column; }
+  .sd-site .sd-media { flex: 1; aspect-ratio: auto; min-height: 0; }
+  .sd-site img { object-position: left top; }
 }

@@ -25,7 +25,7 @@
   let industry = "all";
 
   /* ---------- ブランド一式の見本（濃い帯） ---------- */
-  const SET_PICKS = ["inkdot", "lumiere", "sumitei", "picot", "noirline", "ayaori"];
+  const SET_PICKS = ["ayaori", "inkdot", "lumiere", "sumitei", "picot", "noirline"];
   let setSlug = SET_PICKS[0];
   function renderSet() {
     const it = bySlug[setSlug];
@@ -39,7 +39,7 @@
         <figcaption><b>${esc(it.docTitle)}</b><span>${it.docPages}ページ</span></figcaption>
       </figure>
       <figure class="sd-card">
-        <div class="sd-media"><img src="${img.card(it, "yoko_front")}" alt="${esc(it.name)}の名刺（表）"></div>
+        <div class="sd-media"><img src="${img.card(it, "mock")}" alt="${esc(it.name)}の名刺の印刷イメージ（横型の表と裏を重ねた束）"></div>
         <figcaption><b>名刺</b><span>横型・縦型</span></figcaption>
       </figure>`;
     $(".set-switch")?.remove();
