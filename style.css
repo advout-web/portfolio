@@ -386,3 +386,9 @@ section { padding: clamp(80px, 11vw, 144px) 0; }
   .sd-site .sd-media { flex: 1; aspect-ratio: auto; min-height: 0; }
   .sd-site img { object-position: left top; }
 }
+
+/* 業種のボタン：パソコンの狭めの幅（701〜1279px）でも1行に収める（2026-12-31） */
+@media (min-width: 701px) {
+  .pick { flex-wrap: nowrap; gap: 0 clamp(10px, 1.8vw, 26px); font-size: clamp(14px, 1.25vw, 16px); overflow-x: auto; scrollbar-width: none; }
+  .pick::-webkit-scrollbar { display: none; }
+}
