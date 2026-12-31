@@ -18,7 +18,7 @@
   const VIEW_LABEL = { brand: "ブランド一式", site: "Webサイト", doc: "資料", card: "名刺", article: "記事", ai: "AIバックオフィス" };
 
   const isSet = (it) => !!it.docTitle;
-  const SITE_NOTE = "※ 架空のお店・医院を想定した見本です。店名・人物名・住所・電話番号・価格はすべて架空です。写真はAIで生成した見本の写真です。予約のデモで入れた内容は、お使いのブラウザの中だけに残り、どこにも送られません。";
+  const SITE_NOTE = "※ 架空のお店・医院を想定した見本です。店名・人物名・住所・電話番号・価格はすべて架空です。写真は画像生成で作った見本です。予約のデモで入れた内容は、お使いのブラウザの中だけに残り、どこにも送られません。";
   const pool = () => items.filter((it) => (view === "doc" || view === "card") ? isSet(it) : true);
 
   let view = "brand";
@@ -414,7 +414,31 @@
   });
   // ?ind=cafe のように、最初に見せる業種を指定できる（部門ごとの入口用）
   const qInd = new URLSearchParams(location.search).get("ind");
-  setHero(HERO_PICK[qInd] ? qInd : "izakaya", true);
+  setHero(HERO_PICK[qInd] ? qInd : "cafe", true);
+
+  /* ---------- 最初の画面：41件の見本を斜めに敷きつめて、ゆっくり流す ---------- */
+  (() => {
+    const wall = $("#wall");
+    if (!wall) return;
+    const order = [...items].sort((a, b) => ((items.indexOf(a) * 17) % 41) - ((items.indexOf(b) * 17) % 41));
+    wall.innerHTML = [0, 1, 2, 3, 4].map((c) => {
+      const h = order.filter((_, i) => i % 5 === c).map((it) => `<img src="assets/wall/${it.slug}.jpg" alt="" width="480" height="300" decoding="async">`).join("");
+      return `<div>${h}${h}</div>`;
+    }).join("");
+    // 画面の外にあるときは止めて、電池と動きを節約する
+    let off = false, stopped = false;
+    const sync = () => wall.classList.toggle("paused", off || stopped);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { off = !e.isIntersecting; sync(); }).observe(wall);
+    }
+    // 動き続ける物には、止めるボタンを付ける（見る人が選べるように）
+    const btn = $("#wallStop");
+    btn.addEventListener("click", () => {
+      stopped = !stopped; sync();
+      btn.setAttribute("aria-pressed", stopped);
+      btn.textContent = stopped ? "動きを再開する" : "動きを止める";
+    });
+  })();
 
   renderSet();
   renderChips();

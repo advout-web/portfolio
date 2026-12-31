@@ -392,3 +392,43 @@ section { padding: clamp(80px, 11vw, 144px) 0; }
   .pick { flex-wrap: nowrap; gap: 0 clamp(10px, 1.8vw, 26px); font-size: clamp(14px, 1.25vw, 16px); overflow-x: auto; scrollbar-width: none; }
   .pick::-webkit-scrollbar { display: none; }
 }
+
+/* ---------- 最初の画面：見本の壁（2026-12-31） ---------- */
+.wall-top { position: relative; padding: 0; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; background: #0d0f15; color: #f4f4f2; }
+.wall-top .bar { position: relative; z-index: 3; }
+.wall-top :focus-visible { outline-color: #fff; }
+.wall { position: absolute; inset: -30% -12%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; rotate: -11deg; z-index: 0; }
+.wall > div { display: grid; gap: 22px; align-content: start; animation: wall-move 90s linear infinite; }
+.wall > div:nth-child(even) { animation-direction: reverse; }
+.wall.paused > div { animation-play-state: paused; }
+.wall img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 10px; background: #1b1e27; }
+@keyframes wall-move { to { translate: 0 -50%; } }
+.wall-top::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(0deg, #0d0f15 4%, rgb(13 15 21 / .74) 45%, rgb(13 15 21 / .28) 75%, rgb(13 15 21 / .8)); }
+.wall-hd { position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: clamp(40px, 7vh, 72px); }
+.wall-hd .hero-title { font-size: clamp(38px, 7vw, 100px); line-height: 1.22; }
+.wall-hd .hero-title > .nw { display: block; }
+.wall-note { margin-top: 24px; max-width: 34em; color: #d0d3dc; font-size: 16px; }
+.wall-hd .hero-operator { margin-top: 8px; color: #d0d3dc; }
+@media (max-width: 700px) {
+  .wall { grid-template-columns: repeat(3, 1fr); inset: -20% -45%; gap: 12px; }
+  .wall > div { gap: 12px; }
+  .wall > div:nth-child(n+4) { display: none; }
+  .wall-hd .hero-title { font-size: clamp(32px, 9.4vw, 44px); }
+  .wall-note { margin-top: 16px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .wall > div { animation: none; } }
+
+/* 次の画面：業種を選ぶと切り替わる */
+.top { padding-top: clamp(72px, 9vw, 128px); }
+.top .hd { padding-top: 0; }
+.top .watermark { background-image: linear-gradient(100deg, color-mix(in srgb, #3a5bff 22%, transparent) 0%, color-mix(in srgb, var(--k) 9%, transparent) 45%, color-mix(in srgb, var(--k) 3%, transparent) 100%); }
+.ind-title { font-size: clamp(30px, 4.4vw, 60px); line-height: 1.3; }
+.top .hero-lead { max-width: 36em; margin-top: 4px; }
+@media (max-width: 760px) { .top .watermark { top: -0.5em; font-size: calc((100vw - 44px) / 5.4); } }
+.top .wm-head > .ind-title { max-width: none; }
+.ind-title { text-wrap: wrap; }
+.wall-stop { position: absolute; z-index: 3; right: var(--edge); bottom: clamp(40px, 7vh, 72px); min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .35); background: rgb(13 15 21 / .55); color: #f4f4f2; font-size: 14px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.wall-stop:hover { background: rgb(13 15 21 / .8); }
+@media (max-width: 700px) { .wall-stop { top: 72px; bottom: auto; right: 16px; min-height: 40px; padding: 0 14px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .wall-stop { display: none; } }
