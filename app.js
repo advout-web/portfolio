@@ -348,9 +348,9 @@
   window.addEventListener("hashchange", route);
 
   /* ---------- 最初の画面：業種を選ぶと、色・見出し・見本が変わる ---------- */
-  const HERO_PICK = { clinic: "mamenoki", cafe: "kohakubi", izakaya: "kagari", italian: "cerchio", web: "ayaori", sweets: "holehole", estate: "pocket", print: "inkdot", mall: "kusanone", mobile: "picomo" };
+  const HERO_PICK = { clinic: "minawa", cafe: "kohakubi", izakaya: "kagari", italian: "cerchio", web: "ayaori", sweets: "holehole", estate: "pocket", print: "inkdot", mall: "kusanone", mobile: "picomo" };
   // 見本の画面の左上の地の色（画像から取った値）
-  const HERO_BG = { mamenoki: "#fff6e2", kohakubi: "#f4e8dc", kagari: "#0b0909", cerchio: "#f5e2d8", ayaori: "#e6e2dd", holehole: "#ffdded", pocket: "#fff4e6", inkdot: "#fcf5e6", kusanone: "#ebede1", picomo: "#fff6e7" };
+  const HERO_BG = { minawa: "#f3e4e1", mamenoki: "#fff6e2", kohakubi: "#f4e8dc", kagari: "#0b0909", cerchio: "#f5e2d8", ayaori: "#e6e2dd", holehole: "#ffdded", pocket: "#fff4e6", inkdot: "#fcf5e6", kusanone: "#ebede1", picomo: "#fff6e7" };
   const lum = (h) => {
     const v = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
@@ -414,7 +414,7 @@
   });
   // ?ind=cafe のように、最初に見せる業種を指定できる（部門ごとの入口用）
   const qInd = new URLSearchParams(location.search).get("ind");
-  setHero(HERO_PICK[qInd] ? qInd : "cafe", true);
+  setHero(HERO_PICK[qInd] ? qInd : "izakaya", true);
 
   /* ---------- 最初の画面：41件の見本を斜めに敷きつめて、ゆっくり流す ---------- */
   (() => {
