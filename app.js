@@ -412,7 +412,6 @@
     renderGrid();
     $("#works").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
-  document.querySelectorAll(".n-items").forEach((el) => (el.textContent = items.length));
   // ?ind=cafe のように、最初に見せる業種を指定できる（部門ごとの入口用）
   const qInd = new URLSearchParams(location.search).get("ind");
   setHero(HERO_PICK[qInd] ? qInd : "izakaya", true);
