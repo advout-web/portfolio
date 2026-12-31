@@ -47,7 +47,7 @@
     sw.className = "set-switch";
     sw.innerHTML = `<span>ほかの例：</span>` +
       SET_PICKS.map((s) => `<button type="button" data-set="${s}" aria-pressed="${s === setSlug}">${esc(bySlug[s].name)}</button>`).join("") +
-      `<a class="btn set-open" href="#w/${setSlug}">このブランドを詳しく見る</a>`;
+      `<a class="btn set-open" href="#w/${setSlug}">このブランドをくわしく見る</a>`;
     $("#setDemo").after(sw);
     sw.addEventListener("click", (e) => {
       const b = e.target.closest("[data-set]");
@@ -131,8 +131,8 @@
       </a>`).join("");
     const nSet = list.filter(isSet).length, nSite = list.length - nSet;
     $("#count").textContent = view === "brand"
-      ? `ブランド一式（各3点）${nSet}件${nSite ? `＋Webサイト ${nSite}件` : ""}（すべて架空の会社・お店を想定）`
-      : `${VIEW_LABEL[view]}：${list.length}点（すべて架空の会社・お店を想定）`;
+      ? `${[nSet ? `ブランド一式（各3点）${nSet}件` : "", nSite ? `予約のデモ付きのWebサイト ${nSite}件` : ""].filter(Boolean).join("＋")}（すべて架空の会社・お店・医院を想定）`
+      : `${VIEW_LABEL[view]}：${list.length}点（すべて架空の会社・お店・医院を想定）`;
   }
 
   document.querySelector(".tabs").addEventListener("click", (e) => {
@@ -346,6 +346,76 @@
     else closeModal(true);
   }
   window.addEventListener("hashchange", route);
+
+  /* ---------- 最初の画面：業種を選ぶと、色・見出し・見本が変わる ---------- */
+  const HERO_PICK = { clinic: "mamenoki", cafe: "kohakubi", izakaya: "kagari", italian: "cerchio", web: "ayaori", sweets: "holehole", estate: "pocket", print: "inkdot", mall: "kusanone", mobile: "picomo" };
+  // 見本の画面の左上の地の色（画像から取った値）
+  const HERO_BG = { mamenoki: "#fff6e2", kohakubi: "#f4e8dc", kagari: "#0b0909", cerchio: "#f5e2d8", ayaori: "#e6e2dd", holehole: "#ffdded", pocket: "#fff4e6", inkdot: "#fcf5e6", kusanone: "#ebede1", picomo: "#fff6e7" };
+  const lum = (h) => {
+    const v = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  const heroEl = $("#hero");
+  let heroKey = null, heroTimer;
+  function setHero(key, first) {
+    const it = bySlug[HERO_PICK[key]];
+    if (!it || key === heroKey) return;
+    heroKey = key;
+    const bg = HERO_BG[it.slug] || "#f6f4ef";
+    heroEl.style.setProperty("--c", bg);
+    heroEl.style.setProperty("--k", lum(bg) > 0.2 ? "#14171f" : "#ffffff");
+    document.querySelectorAll("#pick button").forEach((b) => {
+      const on = b.dataset.k === key;
+      b.setAttribute("aria-pressed", on);
+      // 選んだ業種が横に送る列の外にあるときは、列だけを送って見える所に出す（ページは動かさない）
+      const p = b.parentElement;
+      if (on && p.scrollWidth > p.clientWidth && (b.offsetLeft < p.scrollLeft || b.offsetLeft + b.offsetWidth > p.scrollLeft + p.clientWidth - 22)) {
+        p.scrollTo({ left: Math.max(0, b.offsetLeft - 22), behavior: first ? "auto" : "smooth" });
+      }
+    });
+    const indName = industries.find((i) => i.key === key).name;
+    const n = items.filter((x) => x.industry === key).length;
+    const apply = () => {
+      $("#indWord").textContent = indName;
+      $("#stName").textContent = it.name;
+      $("#stTaste").textContent = `${it.industryName}／${it.taste}`;
+      // 写真の出どころが記録で確かめられているのは、予約のデモ付きの12件だけ（ほかの29件は未確認）
+      $("#stPhoto").hidden = isSet(it);
+      $("#stOpen").href = `#w/${it.slug}`;
+      $("#stAll").textContent = `${indName}の見本をすべて見る（${n}件）`;
+      heroEl.classList.remove("sw");
+    };
+    const stage = $("#stage");
+    stage.href = `#w/${it.slug}`;
+    stage.setAttribute("aria-label", `${it.name}の見本をくわしく見る`);
+    if (first) {
+      const im = stage.querySelector("img");
+      im.src = img.site(it); im.alt = `${it.name}のWebサイトのトップページ`;
+      return apply();
+    }
+    heroEl.classList.add("sw");
+    clearTimeout(heroTimer);
+    heroTimer = setTimeout(apply, 230);
+    stage.querySelectorAll("img").forEach((i) => (i.classList.contains("on") ? (i.className = "was") : i.remove()));
+    const im = new Image(1120, 700);
+    im.alt = `${it.name}のWebサイトのトップページ`;
+    im.onload = () => requestAnimationFrame(() => { im.className = "on"; });
+    im.src = img.site(it);
+    stage.append(im);
+  }
+  $("#pick").innerHTML = industries.map((i) => `<button type="button" data-k="${i.key}" aria-pressed="false">${esc(i.name)}</button>`).join("");
+  $("#pick").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) setHero(b.dataset.k); });
+  $("#stAll").addEventListener("click", (e) => {
+    e.preventDefault();
+    view = "brand"; industry = heroKey;
+    document.querySelectorAll(".tabs [data-view]").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === "brand"));
+    renderGrid();
+    $("#works").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  document.querySelectorAll(".n-items").forEach((el) => (el.textContent = items.length));
+  // ?ind=cafe のように、最初に見せる業種を指定できる（部門ごとの入口用）
+  const qInd = new URLSearchParams(location.search).get("ind");
+  setHero(HERO_PICK[qInd] ? qInd : "izakaya", true);
 
   renderSet();
   renderChips();
